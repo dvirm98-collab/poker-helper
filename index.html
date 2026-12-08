@@ -2609,7 +2609,7 @@ document.addEventListener('click',e=>{const w=e.target.closest('.mxw');if(!w)ret
   if(kb){const f=c?nw.querySelector('[data-h="'+MXS.sel+'"]'):nw.querySelector('[data-mxv="'+MXS.view+'"]');if(f)f.focus();}});
 document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.mxg [data-h]');if(!c)return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();return;}
-  const d={ArrowLeft:1,ArrowRight:-1,ArrowUp:-13,ArrowDown:13}[e.key];if(!d)return;e.preventDefault();
+  const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-13,ArrowDown:13}[e.key];if(!d)return;e.preventDefault();
   const all=[...c.parentNode.children],i=all.indexOf(c),j=i+d;if(j<0||j>=all.length||(Math.abs(d)===1&&((j/13)|0)!==((i/13)|0)))return;
   c.tabIndex=-1;all[j].tabIndex=0;all[j].focus();});
 const MX_TITLE='📊 מטריצת טווחים 13×13';
