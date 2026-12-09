@@ -51,7 +51,7 @@ select{font:inherit;padding:7px;border-radius:9px;background:#0b100d;color:var(-
 .mxc.out{background:#1c211e}.mxc.out .lb{color:#6d7a72;text-shadow:none;font-weight:500}
 .mxc.me{outline:3px solid var(--yel);outline-offset:-2px;z-index:2}.mxc.sel{box-shadow:inset 0 0 0 2px #fff;z-index:1}
 .mxv{margin-bottom:4px}.mxv button{padding:5px 10px;font-size:13px}
-.mxlg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12.5px;direction:ltr;justify-content:center}
+.mxlg{display:flex;direction:ltr;gap:2px;margin:4px auto 0;font-size:13px;width:min(100%,calc(100dvh - 230px));min-width:280px}.mxlg span{flex-direction:column;justify-content:center;color:#fff;padding:5px 4px;border-radius:3px;text-align:center;min-width:0;line-height:1.2;text-shadow:0 0 2px #000}.mxlg span b{font-size:clamp(10px,2.8vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.mxlg span small{font-size:clamp(9px,2.4vw,12px)}
 .mxlg span{display:inline-flex;align-items:center;gap:5px}.mxlg i,.rtb i.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
 .mxsum{text-align:center;margin-top:4px}
 .mxd{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px}
@@ -105,6 +105,8 @@ td.l,th.l{text-align:right}
 .mini{height:9px;border-radius:5px;background:var(--acc);display:inline-block;vertical-align:middle}
 .mini.r{background:var(--red)}
 [dir=ltr]{unicode-bidi:isolate}
+.tgsel{width:min(100%,calc(100dvh - 230px));min-width:280px;margin:10px auto 0}.tglb{text-align:center;font-weight:700;letter-spacing:.5px;margin:8px 0 4px;font-size:13px}
+.tgchips{display:flex;flex-wrap:wrap;gap:2px;background:#1c211e;border-radius:12px;padding:4px;direction:ltr}.tgchips button{flex:1 0 13%;min-width:38px;padding:8px 2px;border:none;background:none;border-radius:9px;font-size:15px}#tgPos button{flex:1 1 0;min-width:0;font-size:clamp(12px,3.6vw,15px)}.tgchips button:focus-visible{outline:3px solid #ffd54a}.tgchips button.on{background:#6cc79a;color:#062b18;font-weight:700}
 .mxc:focus-visible,.grid>*:focus-visible{outline:3px solid #ffd54a;outline-offset:-2px;z-index:2}
 .kbh{font-size:12px;color:var(--mut,#9aa);text-align:center;margin-top:6px}.kbh kbd{border:1px solid #567;border-radius:3px;padding:0 4px;font-family:inherit}
 .grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-template-rows:repeat(13,minmax(0,1fr));gap:1px;direction:ltr;font-size:clamp(7px,2.2vw,11px);aspect-ratio:1/1;width:min(100%,calc(100dvh - 250px));min-width:260px;margin-inline:auto}
@@ -451,15 +453,13 @@ body.nolv nav,body.nolv .lvchip{display:none}
 <!-- ================= TABLES TAB ================= -->
 <section id="t-tables" class="hide">
   <div class="box">
-    <h2>טבלאות טווחים (13×13)</h2>
-    <div class="row">
-      <select id="tgMode"><option value="rfi">פתיחה כשכולם קיפלו (סטאק 25+)</option><option value="push">אול-אין או פולד (סטאק קצר)</option></select>
-      <select id="tgPos"></select>
-      <select id="tgStage" aria-label="שלב בטורניר"></select>
-      <span id="tgStackW" class="row"><label class="sm">סטאק</label><input type="number" id="tgStack" value="10" min="2" max="20"></span>
+    <h2 id="tgTitle">טווח פתיחה (13×13)</h2>
+    <div id="tGrid"></div>
+    <div class="tgsel">
+      <div class="tglb">בחר עמדה</div><div class="tgchips" id="tgPos" role="group" aria-label="עמדה"></div>
+      <div class="tglb">בחר סטאק (BB)</div><div class="tgchips" id="tgStack" role="group" aria-label="סטאק"></div>
+      <div class="row" style="justify-content:center;margin-top:6px"><label class="sm" for="tgStage">שלב בטורניר</label><select id="tgStage"></select></div>
     </div>
-    <div class="grid" id="tGrid" style="margin-top:8px"></div>
-    <div class="legend" id="tLegend"></div>
     <p class="note" id="tGridNote"></p>
   </div>
 
@@ -1149,16 +1149,20 @@ $('actBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.act=b
 /* ================= TABLES TAB ================= */
 function renderTables(){
   const ps=FULL_POS.filter(p=>p!=='BB');
-  $('tgPos').innerHTML=ps.map(p=>'<option value="'+p+'">'+POS_HE[p]+'</option>').join('');$('tgPos').value='BTN';
-  $('tgStage').innerHTML=[['early','רמות 1–6 · שלב מוקדם'],['mid','רמות 7–12 · אמצע'],['bubble','רמות 13–15 · בועה'],['late','רמות 16–19 · שלב מאוחר'],['ft','רמה 20+ · שולחן גמר']].map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('');$('tgStage').value='mid';
-  const draw=()=>{const mode=$('tgMode').value,pos=$('tgPos').value,st=+$('tgStack').value||10,sg=$('tgStage').value,icm=isIcm(sg);$('tgStackW').style.display=mode==='push'?'flex':'none';
-    const icmTxt=icm?' '+STAGES[sg].n+': הטווח צמוד יותר בגלל ICM (קירוב).':'';
-    if(mode==='rfi'){const base=combosOf([...RFI[pos]]).length/1326*100,cut=icm?base*0.8:999,inR=n=>RFI[pos].has(n)&&PCT[n]<=cut;
-      $('tGrid').innerHTML=gridHTML(n=>inR(n)?'RAISE':'FOLD');$('tLegend').innerHTML=legendHTML(['RAISE','FOLD']);
-      const c=combosOf(ALL_CLASSES.filter(inR)).length;$('tGridNote').textContent='פותחים '+(c/1326*100).toFixed(0)+'% מהידיים מ-'+POS_HE[pos]+' (טורניר עם אנטה). העלאה ל-2–2.5BB.'+icmTxt;}
-    else{const pp=pushPct(pos,st)*(icm?0.85:1);$('tGrid').innerHTML=gridHTML(n=>PCT[n]<=pp?'ALLIN':'FOLD');$('tLegend').innerHTML=legendHTML(['ALLIN','FOLD']);
-      $('tGridNote').textContent='ב-'+st+'BB מ-'+POS_HE[pos]+' כשכולם קיפלו: דוחפים בערך טופ '+pp.toFixed(0)+'% (קירוב לטבלאות נאש).'+icmTxt;}};
-  $('tgMode').onchange=draw;$('tgPos').onchange=draw;$('tgStack').oninput=draw;$('tgStage').onchange=draw;draw();
+  $('tgStage').innerHTML=[['early','רמות 1–6 · שלב מוקדם'],['mid','רמות 7–12 · אמצע'],['bubble','רמות 13–15 · בועה'],['late','רמות 16–19 · שלב מאוחר'],['ft','רמה 20+ · שולחן גמר']].map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('');
+  const TS=store.get('tbl',{pos:'BTN',st:25});$('tgStage').value=TS.stage||'mid';
+  const PS=['UTG','UTG1','MP','LJ','HJ','CO','BTN','SB'],STK=[3,4,5,6,8,10,12,15,20,25,30,40,50,100];
+  const chips=()=>{$('tgPos').innerHTML=PS.map(p=>'<button data-p="'+p+'" class="'+(p===TS.pos?'on':'')+'" aria-pressed="'+(p===TS.pos)+'">'+(p==='UTG1'?'+1':p)+'</button>').join('');
+    $('tgStack').innerHTML=STK.map(s=>'<button data-s="'+s+'" class="'+(s===TS.st?'on':'')+'" aria-pressed="'+(s===TS.st)+'">'+s+'</button>').join('');};
+  const draw=()=>{TS.stage=$('tgStage').value;store.set('tbl',TS);chips();const pos=TS.pos,st=TS.st,sg=TS.stage,icm=isIcm(sg);
+    $('tgTitle').textContent='טווח הפתיחה של '+(pos==='UTG1'?'UTG+1':pos)+' · '+st+'BB';
+    const M=tblMatrix(pos,st,icm);$('tGrid').innerHTML=mxHTML(M);
+    const pl=Math.round((1-(M.tot.FOLD||0)/M.N)*100),sh=Math.round((M.tot.ALLIN||0)/M.N*100);
+    $('tGridNote').textContent='כולם קיפלו אליך ב-'+POS_HE[pos]+' עם '+st+'BB (טורניר עם BB אנטה): משחקים '+pl+'% מהידיים'+(sh?', מתוכן '+sh+'% אול-אין':'')+
+      '. כל ריבוע מחולק לפי תדירות הפעולות (אסטרטגיה מעורבת); לחץ על יד לפירוט ועל "EV" להשוואת התוחלת. '+(icm?STAGES[sg].n+': הטווח צמוד יותר בגלל ICM. ':'')+'קירוב לטבלאות פותר – לא פותר מלא.';};
+  $('tgPos').onclick=e=>{const b=e.target.closest('[data-p]');if(b){TS.pos=b.dataset.p;draw();}};
+  $('tgStack').onclick=e=>{const b=e.target.closest('[data-s]');if(b){TS.st=+b.dataset.s;draw();}};
+  $('tgStage').onchange=draw;window.tblDraw=draw;draw();
   // outs table
   let h='<table><tr><th>אאוטים</th><th>דוגמה</th><th>בטרן</th><th>בריבר</th><th>עד הריבר</th><th>יחס נגד (קלף 1)</th></tr>';
   const ex={1:'',2:'זוג → סט',3:'',4:'גאטשוט',5:'זוג → 2 זוגות/טריפס',6:'2 אוברקארדס',8:'סטרייט פתוח',9:'פלאש דרו',12:'פלאש + גאטשוט',15:'פלאש + סטרייט פתוח'};
@@ -1644,7 +1648,7 @@ function renderHome(){const cur=lv();$('lvCards').innerHTML=Object.entries(LV).m
 function applyLevel(){const L=lv();document.body.classList.toggle('nolv',!L);['beg','mid','pro'].forEach(k=>document.body.classList.toggle('lv-'+k,k===L));if(!L)return;const o=LV[L];
   $('lvChip').textContent=o.e+' '+o.n+' · החלף';
   document.querySelectorAll('#t-tables h2,#t-tips h2').forEach(h=>{const box=h.closest('details,.box');if(box)box.classList.toggle('lvhide',o.hide.some(x=>h.textContent.trim().startsWith(x)));});
-  renderLearn();renderVList();tuReset();}
+  renderLearn();renderVList();tuReset();if(window.tblDraw)tblDraw();}
 $('lvCards').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;const prev=lv();store.set('level',b.dataset.lv);
   if(prev!==b.dataset.lv&&$('trStage'))$('trStage').value=LV[b.dataset.lv].stage;applyLevel();renderHome();goTab('learn');};
 $('lvChip').onclick=()=>{renderHome();goTab('home');};
@@ -2538,7 +2542,7 @@ function rpBoardHTML(T){const b=T.board;if(b.length<3)return '';const k='B|'+rpK
    EV uses evOpt (a simple model, not a solver). Depth by level: beg = top action colours, mid = splits + combos + EV, pro = + blockers + MDF. */
 function rBand(lo,hi){return combosOf(ALL_CLASSES.filter(x=>PCT[x]>lo&&PCT[x]<=hi));}
 function rLive(R,dead){return R.filter(k=>!dead.has((k/52)|0)&&!dead.has(k%52));}
-const MXC={ALLIN:'#c8372d',RAISE:'#e27c5c',BIGBET:'#d9663f',BET:'#eaa46a',CALL:'#5d9e5d',CHECK:'#5d9e5d',LIMP:'#5d9e5d',FOLD:'#4a76ad'};
+const MXC={ALLIN:'#8f2236',RAISE:'#d0606f',BIGBET:'#b8475a',BET:'#e3909c',CALL:'#4f8f6a',CHECK:'#4f8f6a',LIMP:'#4f8f6a',FOLD:'#2f5a7e'};
 const MXL={ALLIN:'ALL IN',RAISE:'RAISE',BIGBET:'BET גדול',BET:'BET קטן',CALL:'CALL',CHECK:'CHECK',LIMP:'LIMP',FOLD:'FOLD'};
 const MXO=['ALLIN','RAISE','BIGBET','BET','CALL','LIMP','CHECK','FOLD'];
 /* action initial inside a cell, so the beginner map is not read by colour alone */
@@ -2571,7 +2575,6 @@ function mxCell(M,h,view,L){const c=M.cells[h],cls=['mxc'];if(h===M.hero)cls.pus
   else if(!c||!c.n){cls.push('out');}
   else if(view==='eq'){const e=c.eq;bg='background:hsl('+Math.round(Math.max(0,Math.min(1,(e-.25)/.5))*120)+',52%,34%)';sub=Math.round(e*100)+'%';}
   else if(view==='ev'){const v=Math.max(...Object.values(c.ev));bg='background:'+(v>.3?'hsl(140,45%,'+Math.round(24+Math.min(18,v*3))+'%)':v<-.3?'#7a2b2b':'#3a4540');sub=(v>0?'+':'')+r1(v);}
-  else if(L==='beg'){bg='background:'+MXC[topAct(c.f)];}
   else inner='<span class="bars">'+MXO.filter(a=>c.f[a]>.005).map(a=>'<b style="flex:'+c.f[a].toFixed(3)+';background:'+MXC[a]+'"></b>').join('')+'</span>';
   const lab=h+(h===M.hero?' (היד שלך)':'')+': '+(view==='vr'?'במשקל '+Math.round((M.vw[h]||0)*100)+'% בטווח היריב':!c||!c.n?'לא בטווח':MXO.filter(a=>c.f[a]>.005).map(a=>MXL[a]+' '+Math.round(c.f[a]*100)+'%').join(', ')+' · אקוויטי '+Math.round(c.eq*100)+'%');
   const ini=view==='st'&&L==='beg'&&c&&c.n?'<small aria-hidden="true">'+MXI[topAct(c.f)]+'</small>':'';
@@ -2585,10 +2588,11 @@ function mxHTML(M){const L=lv()||'beg',views=L==='beg'?[['st','אסטרטגיה'
   for(let i=12;i>=0;i--)for(let j=12;j>=0;j--)h+=mxCell(M,mxName(i,j),view,L);
   h+='</div>';
   /* legend: combos and share of the range per action */
-  const acts=MXO.filter(a=>(M.tot[a]||0)>.05);
-  h+='<div class="mxlg">'+acts.map(a=>'<span><i style="background:'+MXC[a]+'"></i><b>'+MXL[a]+'</b>'+(L==='beg'?' '+Math.round(M.tot[a]/M.N*100)+'%':' '+r1(M.tot[a])+' combos ('+(M.tot[a]/M.N*100).toFixed(1)+'%)')+'</span>').join('')+'</div>';
+  const acts=MXO.filter(a=>(M.tot[a]||0)/M.N>.003);
+  h+='<div class="mxlg" role="list">'+acts.slice().reverse().map(a=>{const sh=M.tot[a]/M.N,op=(M.opts||[]).find(o=>o.code===a),nm=op&&op.lbl?op.lbl:MXL[a];
+    return '<span role="listitem" style="background:'+MXC[a]+';flex:'+Math.max(.14,sh).toFixed(3)+'" title="'+nm+': '+r1(M.tot[a])+' קומבינציות"><b>'+nm+'</b><small dir="ltr">('+(sh*100).toFixed(1)+'%)</small></span>';}).join('')+'</div>';
   const sumL=[M.post?'בטווח שלך: <b>'+M.N+'</b> קומבינציות':'משחקים <b>'+Math.round(M.inN/1326*100)+'%</b> מהידיים במצב הזה ('+r1(M.inN)+' קומבינציות)','אקוויטי ממוצע של הטווח מול היריב: <b>'+Math.round(M.avgEq*100)+'%</b>'];
-  if(L==='pro'){const P=M.P;if(P.tc>0){const mdf=Math.round((P.pot-P.tc)/P.pot*100),cont=Math.round((1-(M.tot.FOLD||0)/M.N)*100);sumL.push('MDF מול ההימור: <b>'+mdf+'%</b> · הטווח שלך ממשיך: <b>'+cont+'%</b>'+(cont<mdf-5?' (מקפל יותר מה-MDF – בסדר רק מול יריב שלא מבלף מספיק)':''));}
+  if(L==='pro'&&M.post){const P=M.P;if(P.tc>0){const mdf=Math.round((P.pot-P.tc)/P.pot*100),cont=Math.round((1-(M.tot.FOLD||0)/M.N)*100);sumL.push('MDF מול ההימור: <b>'+mdf+'%</b> · הטווח שלך ממשיך: <b>'+cont+'%</b>'+(cont<mdf-5?' (מקפל יותר מה-MDF – בסדר רק מול יריב שלא מבלף מספיק)':''));}
     else sumL.push('בהימור של 75% קופה הטווח המהמר צריך ~30% בלופים ו-~70% ערך (MDF של היריב ≈ 57%).');}
   h+='<div class="note mxsum">'+sumL.join(' · ')+'</div>';
   /* selected class: combo splits + EV / equity per action */
@@ -2630,7 +2634,26 @@ function rpMatrix(T){const p=RP.hero,opp=[...T.live].filter(q=>q!==p);if(!opp.le
     const M=mxCompute({key,hc:RP.hc,b:T.board,opts,P,heroR:T.street?T.rng[p]:null,vR:T.rng[v],stratPre,stratPost});M.hcs=RP.hc.slice();M.vName=pN(v);}
   return mxHTML(MXM.get(key));}
 /* ---- the calculator's spot (also used by "analyse hand" from the trainer) ---- */
-function calcMatrix(onlyKey){const hc=hero(),b=board(),post=b.length>=3;if(post&&hc.length<2)return '';
+/* ---- tables tab: opening chart (everyone folded to you) as a mixed strategy, like a solver chart ----
+   Played share follows the RFI chart when deep and the push/fold chart when short; the edge of the range is mixed.
+   Short stacks: premiums sometimes min-raise (trap), the middle of the range shoves, the bottom raise-folds. SB also limps. */
+function tblStrat(pos,st,icm){const rfi=combosOf([...RFI[pos]]).length/1326*100,push=pushPct(pos,st);
+  let T=st>=20?rfi:st<=10?push:push+(Math.max(rfi,push)-push)*(st-10)/10;T=Math.min(100,T*(icm?.82:1));
+  const w=Math.max(2,T*.11),ws=st<=10?1:st>=30?0:(30-st)/20,raiseOK=rfiOpenSize(st)<st*.9;
+  return h=>{const p=PCT[h],inP=T>=99.5?1:1/(1+Math.exp((p-T)/w)),q=p/Math.max(1,T);
+    let sh=!raiseOK?1:st<=10?(q<.05&&st>=8?.65:1):ws*(q<.1?.3:q>.8?.45:1);
+    let lm=pos==='SB'?(st<=6?.1:st<=10?.25:q<.1?.25:.6):0;
+    const f={};const add=(a,v)=>{if(v>.004)f[a]=(f[a]||0)+v;};
+    add('ALLIN',inP*(1-lm)*sh);add('RAISE',inP*(1-lm)*(1-sh));add('LIMP',inP*lm);add('FOLD',1-inP);
+    const s=Object.values(f).reduce((a,b)=>a+b,0);for(const a in f)f[a]/=s;return f;};}
+function tblMatrix(pos,st,icm){const L=lv()||'beg',key='T|'+L+'|'+pos+'|'+st+'|'+icm;
+  if(!MXM.has(key)){const posted=pos==='SB'?.5:0,rs=rfiOpenSize(st),opts=[{code:'FOLD',lbl:'פולד',amt:0}];
+    if(pos==='SB')opts.push({code:'LIMP',lbl:'לימפ',amt:.5});
+    if(rs<st*.9)opts.push({code:'RAISE',lbl:'רייז ל-'+rs,amt:r1(rs-posted)});
+    opts.push({code:'ALLIN',lbl:'אול-אין',amt:st});
+    const P={pot:2.5,tc:1-posted,stack:st,ip:pos!=='SB',river:false,pre:true,nb:Math.max(1,FULL_POS.length-1-FULL_POS.indexOf(pos)),posted,opps:1,vAllin:false};
+    const M=mxCompute({key,hc:null,b:[],opts,P,heroR:null,vR:combosOf(topPctClasses(st<=12?18:25)),stratPre:tblStrat(pos,st,icm)});M.hcs=[];}
+  return MXM.get(key);}function calcMatrix(onlyKey){const hc=hero(),b=board(),post=b.length>=3;if(post&&hc.length<2)return '';
   const key='C|'+(lv()||'beg')+'|'+JSON.stringify([hc,b,S.pos,S.act,S.rng,S.pot,S.toCall,S.size,S.stack,S.opps,S.limpers,S.icm,S.ip,S.aggr,S.players]);if(onlyKey)return key;
   if(!MXM.has(key)){const pot=post?+S.pot:1.5+(S.ante?1:0)+(S.act==='open'?0:S.act==='limp'?+S.limpers:+S.size),posted=post?0:(S.pos==='SB'?.5:S.pos==='BB'?1:0);
     const tc=post?+S.toCall:S.act==='open'?Math.max(0,1-posted):S.act==='limp'?Math.max(0,1-posted):Math.max(0,Math.min(+S.size,+S.stack)-posted),st=+S.stack;
